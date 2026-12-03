@@ -286,6 +286,7 @@ function reveal6000AfterBlank() {
     if (note) note.remove();
     box.classList.remove('blank');
     box.classList.add('revealed');
+    revealRushTotal();
     btn.disabled = false;
   }, BOX6000_BLANK_MS);
 }
@@ -341,6 +342,28 @@ function play6000Rainbow(callback) {
     el.onclick = finish;
   }, lastAt + R6_ONI_DELAY_MS));
   timers.push(setTimeout(finish, lastAt + R6_ONI_DELAY_MS + R6_HOLD_MS));
+}
+
+// 初当たりを含めた、この連チャンの累計獲得出玉（表示出玉）。1万発を超えたらレインボー
+const RUSH_TOTAL_RAINBOW = 10000;
+function rushTotalNominal() {
+  return (game.rushEntryBonus ? game.rushEntryBonus.nominal : 0) + game.rush.nominalBalls;
+}
+function rushTotalInner(total) {
+  return `累計 ${total.toLocaleString()}個`;
+}
+function rushTotalHtml(hidden = 0) {
+  const total = rushTotalNominal() - hidden;
+  const cls = total >= RUSH_TOTAL_RAINBOW ? ' rainbow' : '';
+  return `<p class="chain-label rush-total${cls}" id="rush-total">${rushTotalInner(total)}</p>`;
+}
+// 6000の正体が明かされたあとで、累計を本当の値にする
+function revealRushTotal() {
+  const el = document.getElementById('rush-total');
+  if (!el) return;
+  const total = rushTotalNominal();
+  el.textContent = rushTotalInner(total);
+  el.classList.toggle('rainbow', total >= RUSH_TOTAL_RAINBOW);
 }
 
 function enterRush(entryBonus = null) {
@@ -808,6 +831,7 @@ function buildScreen(state) {
       const skipDisabled = game.rush.stRemaining <= 10;
       return `<div class="screen">
         <p class="chain-label">${game.rush.chainCount + 1}連チャン中</p>
+        ${rushTotalHtml()}
         <p class="rush-title">${RUSH_NAME}</p>
         <p class="rush-sub">ST残り <span id="st-remaining-num">${game.rush.stRemaining}</span> 回</p>
         <div class="rush-spin-btns grid4">
@@ -832,6 +856,7 @@ function buildScreen(state) {
       return `<div class="screen">
         <p class="result-sub">${spinsThisCycle}回転で当選</p>
         <p class="chain-label">${game.rush.chainCount + 1}連チャン中</p>
+        ${rushTotalHtml(hitType === 'b6000' ? RUSH_HIT_TYPES.b6000.nominal : 0)}
         <div class="vibun-box rush-box${hitType === 'b6000' ? ' box-6000' : ''}" id="rush-hit-box">
           <p class="bonus-main ${rankClass}">${BONUS_LABELS[hitType]}</p>
           <p class="bonus-sub">${sub}</p>

@@ -914,3 +914,13 @@ body {
 @keyframes fast-skip-shake { 0% { transform: translateY(-2px); } 50% { transform: translateY(2px); } 100% { transform: translateY(-2px); } }
 @keyframes fast-skip-blink { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .fast-skipping #st-remaining-num, .fast-skipping .rush-spin-btns.grid4::before { animation: none; } }
+
+/* RUSH中の累計獲得出玉（1万発超えでレインボー） */
+.rush-total.rainbow {
+  background: linear-gradient(90deg, #ff3b3b, #ff9d3b, #ffe93b, #3bff6a, #3bcfff, #6a3bff, #ff3bcf, #ff3b3b);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rush-total-rainbow 3s linear infinite;
+}
+@keyframes rush-total-rainbow { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+@media (prefers-reduced-motion: reduce) { .rush-total.rainbow { animation: none; } }
